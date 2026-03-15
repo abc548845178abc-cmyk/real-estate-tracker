@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>房地产项目流程系统</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--light);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* 登录页 */
+        #loginPage {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .login-title {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .login-form {
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #9ca3af;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.4);
+            cursor: pointer;
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .login-error {
+            color: #fecaca;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* 主页 */
+        #mainPage {
+            display: none;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .header-user {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .project-select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        /* 统计卡片 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 12px 8px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        /* 进度条 */
+        .progress-section {
+            padding: 0 15px 15px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            transition: width 0.5s;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 8px;
+        }
+
+        /* 阶段列表 */
+        .phase-list {
+            padding: 0 15px;
+        }
+
+        .phase-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .phase-header {
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .phase-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .phase-num {
+            width: 24px;
+            height: 24px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .phase-name {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .phase-stats {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .phase-tasks {
+            padding: 10px 15px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .task-status.completed {
+            background: var(--success);
+        }
+
+        .task-status.inprogress {
+            background: var(--warning);
+        }
+
+        .task-status.pending {
+            background: #d1d5db;
+        }
+
+        .task-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .task-dept {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .task-arrow {
+            color: #d1d5db;
+            margin-left: 10px;
+        }
+
+        /* 详情弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: flex-end;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-height: 85vh;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            background: #f3f4f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .detail-label {
+            width: 80px;
+            color: var(--gray);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            flex: 1;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .status-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .status-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            background: white;
+            cursor: pointer;
+        }
+
+        .status-btn.completed {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .status-btn.completed.active {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-btn.inprogress {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .status-btn.inprogress.active {
+            background: var(--warning);
+            color: white;
+        }
+
+        .status-btn.pending {
+            border-color: #d1d5db;
+            color: var(--gray);
+        }
+
+        .status-btn.pending.active {
+            background: #6b7280;
+            color: white;
+        }
+
+        .note-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: none;
+            min-height: 80px;
+            margin-top: 10px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            background: var(--primary);
+            color: white;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            padding-bottom: env(safe-area-inset-bottom, 8px);
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            color: var(--gray);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* 文档列表 */
+        .doc-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .doc-tag {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            display: none;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* 管理员面板 */
+        .admin-panel {
+            display: none;
+            padding: 15px;
+            background: #fef3c7;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .admin-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .admin-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .admin-btn.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .admin-btn.danger {
+            background: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页 -->
+    <div id="loginPage">
+        <div class="login-logo">🏢</div>
+        <div class="login-title">项目流程系统</div>
+        <div class="login-subtitle">房地产项目全流程监控</div>
+        <div class="login-form">
+            <div class="input-group">
+                <input type="text" id="username" placeholder="用户名" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="密码" onkeypress="if(event.key==='Enter')login()">
+            </div>
+            <button class="btn-login" onclick="login()">登 录</button>
+            <div class="login-error" id="loginError">用户名或密码错误</div>
+        </div>
+    </div>
+
+    <!-- 主页 -->
+    <div id="mainPage">
+        <div class="header">
+            <div class="header-top">
+                <div>
+                    <div class="header-title">🏢 项目流程系统</div>
+                    <div class="header-user" id="userDisplay">-</div>
+                </div>
+                <button class="nav-icon" onclick="logout()" style="background:none;border:none;font-size:20px;">🚪</button>
+            </div>
+            <select class="project-select" id="projectSelect" onchange="loadProject()">
+                <!-- 项目列表 -->
+            </select>
+        </div>
+
+        <!-- 管理员面板 -->
+        <div class="admin-panel" id="adminPanel">
+            <div class="admin-actions">
+                <button class="admin-btn primary" onclick="exportData()">📤 导出数据</button>
+                <button class="admin-btn success" onclick="addProject()">➕ 新建项目</button>
+                <button class="admin-btn primary" onclick="importData()">📥 导入数据</button>
+                <button class="admin-btn danger" onclick="resetData()">🔄 重置</button>
+            </div>
+        </div>
+
+        <!-- 统计 -->
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">总任务</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" style="color:#10b981" id="statDone">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" style="color:#f59e0b" id="statProgress">0</div>
+                <div class="stat-label">进行中</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statPercent">0%</div>
+                <div class="stat-label">进度</div>
+            </div>
+        </div>
+
+        <!-- 进度条 -->
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">总进度 0%</div>
+        </div>
+
+        <!-- 阶段列表 -->
+        <div class="phase-list" id="phaseList">
+            <!-- 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 任务详情弹窗 -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">任务详情</div>
+                <div class="modal-close" onclick="closeModal()">&times;</div>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav" id="bottomNav" style="display:none">
+        <div class="nav-item active" onclick="showTab('home')">
+            <div class="nav-icon">🏠</div>
+            <div>首页</div>
+        </div>
+        <div class="nav-item" onclick="showTab('stats')">
+            <div class="nav-icon">📊</div>
+            <div>统计</div>
+        </div>
+        <div class="nav-item" onclick="showTab('profile')">
+            <div class="nav-icon">👤</div>
+            <div>我的</div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 配置
+        const CONFIG = {
+            users: [
+                { username: 'admin', password: 'admin888', role: 'admin', name: '系统管理员' },
+                { username: 'user1', password: '123456', role: 'user', name: '张经理' },
+                { username: 'user2', password: '123456', role: 'user', name: '李主管' }
+            ],
+            dataKey: 'reTracker_data_v1'
+        };
+
+        // 默认项目数据
+        const DEFAULT_PROJECT = {
+            phases: [
+                { id: 1, name: "前期策划", tasks: [
+                    { id: "1-1", name: "市场调研与分析", dept: "市场部", duration: "2-4周", status: "pending", note: "", documents: ["市场调研报告", "竞品分析表"] },
+                    { id: "1-2", name: "项目可行性研究", dept: "投资部", duration: "3-6周", status: "pending", note: "", documents: ["可研报告", "投资测算表"] },
+                    { id: "1-3", name: "项目立项决策", dept: "管理层", duration: "1-2周", status: "pending", note: "", documents: ["立项申请书"] },
+                    { id: "1-4", name: "组建项目公司", dept: "财务部", duration: "2-4周", status: "pending", note: "", documents: ["营业执照", "公司章程"] }
+                ]},
+                { id: 2, name: "土地获取", tasks: [
+                    { id: "2-1", name: "土地信息收集", dept: "投资部", duration: "持续", status: "pending", note: "", documents: ["地块信息表"] },
+                    { id: "2-2", name: "土地竞拍/挂牌", dept: "投资部", duration: "1天", status: "pending", note: "", documents: ["竞拍申请书"] },
+                    { id: "2-3", name: "签订土地出让合同", dept: "法务部", duration: "1-2周", status: "pending", note: "", documents: ["土地出让合同"] },
+                    { id: "2-4", name: "缴纳土地出让金", dept: "财务部", duration: "1-3个月", status: "pending", note: "", documents: ["缴款凭证"] },
+                    { id: "2-5", name: "办理不动产证(土地)", dept: "开发部", duration: "2-3个月", status: "pending", note: "", documents: ["不动产证(土地)"] }
+                ]},
+                { id: 3, name: "规划设计", tasks: [
+                    { id: "3-1", name: "规划方案设计", dept: "设计部", duration: "2-3个月", status: "pending", note: "", documents: ["规划方案图"] },
+                    { id: "3-2", name: "方案报批", dept: "开发部", duration: "1-2个月", status: "pending", note: "", documents: ["方案审定通知书"] },
+                    { id: "3-3", name: "初步设计", dept: "设计部", duration: "2-3个月", status: "pending", note: "", documents: ["初步设计图"] },
+                    { id: "3-4", name: "施工图设计", dept: "设计部", duration: "3-4个月", status: "pending", note: "", documents: ["施工图设计文件"] },
+                    { id: "3-5", name: "施工图审查", dept: "开发部", duration: "1-2个月", status: "pending", note: "", documents: ["施工图审查合格证"] }
+                ]},
+                { id: 4, name: "报批报建", tasks: [
+                    { id: "4-1", name: "项目备案/核准", dept: "开发部", duration: "1-2周", status: "pending", note: "发改委立项", documents: ["项目备案证"] },
+                    { id: "4-2", name: "建设用地规划许可证", dept: "开发部", duration: "2-4周", status: "pending", note: "规划局核发", documents: ["建设用地规划许可证"] },
+                    { id: "4-3", name: "建设工程规划许可证", dept: "开发部", duration: "1-2个月", status: "pending", note: "规划局核发", documents: ["建设工程规划许可证"] },
+                    { id: "4-4", name: "环境影响评价", dept: "开发部", duration: "1-2个月", status: "pending", note: "环保局审批", documents: ["环评批复"] },
+                    { id: "4-5", name: "消防设计审核", dept: "开发部", duration: "2-3周", status: "pending", note: "消防局审核", documents: ["消防审核意见书"] },
+                    { id: "4-6", name: "人防设计审查", dept: "开发部", duration: "2-3周", status: "pending", note: "人防办审查", documents: ["人防审查批复"] },
+                    { id: "4-7", name: "施工许可证", dept: "开发部", duration: "2-4周", status: "pending", note: "住建局核发", documents: ["建筑工程施工许可证"] },
+                    { id: "4-8", name: "预售许可证", dept: "营销部", duration: "1-2个月", status: "pending", note: "达到预售条件后办理", documents: ["预售许可证"] }
+                ]},
+                { id: 5, name: "施工准备", tasks: [
+                    { id: "5-1", name: "施工单位招标", dept: "成本部", duration: "1-2个月", status: "pending", note: "", documents: ["施工合同"] },
+                    { id: "5-2", name: "监理单位招标", dept: "成本部", duration: "3-4周", status: "pending", note: "", documents: ["监理合同"] },
+                    { id: "5-3", name: "场地平整与临设", dept: "工程部", duration: "1-2个月", status: "pending", note: "三通一平", documents: ["场地验收记录"] },
+                    { id: "5-4", name: "施工组织设计审批", dept: "工程部", duration: "2-3周", status: "pending", note: "", documents: ["施组方案审批表"] }
+                ]},
+                { id: 6, name: "施工阶段", tasks: [
+                    { id: "6-1", name: "土方与基坑工程", dept: "工程部", duration: "2-3个月", status: "pending", note: "含支护、降水", documents: ["基坑验收记录"] },
+                    { id: "6-2", name: "桩基工程", dept: "工程部", duration: "2-3个月", status: "pending", note: "", documents: ["桩基检测报告", "桩基验收记录"] },
+                    { id: "6-3", name: "地下室工程", dept: "工程部", duration: "3-4个月", status: "pending", note: "含底板、墙柱、顶板", documents: ["地下室验收记录"] },
+                    { id: "6-4", name: "主体结构工程", dept: "工程部", duration: "6-10个月", status: "pending", note: "分段验收", documents: ["主体结构验收记录"] },
+                    { id: "6-5", name: "二次结构工程", dept: "工程部", duration: "2-3个月", status: "pending", note: "砌体、构造柱等", documents: ["二次结构验收记录"] },
+                    { id: "6-6", name: "屋面工程", dept: "工程部", duration: "1-2个月", status: "pending", note: "含防水、保温", documents: ["屋面验收记录"] },
+                    { id: "6-7", name: "门窗幕墙工程", dept: "工程部", duration: "2-4个月", status: "pending", note: "", documents: ["门窗检测报告"] },
+                    { id: "6-8", name: "室内装修工程", dept: "工程部", duration: "3-5个月", status: "pending", note: "公共区域精装", documents: ["装修材料检测报告"] },
+                    { id: "6-9", name: "外立面工程", dept: "工程部", duration: "3-4个月", status: "pending", note: "", documents: ["外立面验收记录"] },
+                    { id: "6-10", name: "机电安装工程", dept: "工程部", duration: "4-6个月", status: "pending", note: "水电暖通消防", documents: ["机电调试记录"] },
+                    { id: "6-11", name: "室外配套工程", dept: "工程部", duration: "2-3个月", status: "pending", note: "管网、园林、道路", documents: ["室外配套验收记录"] },
+                    { id: "6-12", name: "智能化工程", dept: "工程部", duration: "2-3个月", status: "pending", note: "弱电、安防系统", documents: ["智能化验收记录"] }
+                ]},
+                { id: 7, name: "竣工验收", tasks: [
+                    { id: "7-1", name: "专项验收(规划)", dept: "开发部", duration: "2-4周", status: "pending", note: "规划局验收", documents: ["规划验收合格证"] },
+                    { id: "7-2", name: "专项验收(消防)", dept: "开发部", duration: "2-4周", status: "pending", note: "消防局验收", documents: ["消防验收合格证"] },
+                    { id: "7-3", name: "专项验收(人防)", dept: "开发部", duration: "2-4周", status: "pending", note: "人防办验收", documents: ["人防验收合格证"] },
+                    { id: "7-4", name: "专项验收(环保)", dept: "开发部", duration: "2-4周", status: "pending", note: "环保局验收", documents: ["环保验收批复"] },
+                    { id: "7-5", name: "专项验收(电梯)", dept: "开发部", duration: "1-2周", status: "pending", note: "特检院验收", documents: ["电梯验收合格证"] },
+                    { id: "7-6", name: "竣工验收备案", dept: "开发部", duration: "2-4周", status: "pending", note: "住建局备案", documents: ["竣工验收备案表"] },
+                    { id: "7-7", name: "不动产实测", dept: "开发部", duration: "1-2个月", status: "pending", note: "测绘机构实测", documents: ["测绘成果报告"] },
+                    { id: "7-8", name: "产权证办理(大产证)", dept: "开发部", duration: "2-3个月", status: "pending", note: "初始登记", documents: ["不动产证(大产证)"] },
+                    { id: "7-9", name: "交付使用", dept: "物业部", duration: "1-2个月", status: "pending", note: "集中交房", documents: ["交付清单"] }
+                ]},
+                { id: 8, name: "后期运营", tasks: [
+                    { id: "8-1", name: "物业交接", dept: "物业部", duration: "1个月", status: "pending", note: "", documents: ["物业交接清单"] },
+                    { id: "8-2", name: "资料归档", dept: "综合部", duration: "持续", status: "pending", note: "项目全过程资料", documents: ["归档目录"] },
+                    { id: "8-3", name: "客户服务", dept: "客服部", duration: "持续", status: "pending", note: "保修期内维修", documents: ["维修记录"] },
+                    { id: "8-4", name: "项目复盘", dept: "管理层", duration: "1-2个月", status: "pending", note: "总结经验教训", documents: ["项目复盘报告"] }
+                ]}
+            ]
+        };
+
+        // 全局变量
+        let currentUser = null;
+        let projects = {};
+        let currentProject = null;
+
+        // 初始化
+        function init() {
+            loadData();
+
+            const savedUser = localStorage.getItem('reTracker_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+        }
+
+        function loadData() {
+            const savedProjects = localStorage.getItem(CONFIG.dataKey);
+            if (savedProjects) {
+                projects = JSON.parse(savedProjects);
+            } else {
+                projects = {
+                    '项目A-云端府邸': JSON.parse(JSON.stringify(DEFAULT_PROJECT)),
+                    '项目B-阳光海岸': JSON.parse(JSON.stringify(DEFAULT_PROJECT))
+                };
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(CONFIG.dataKey, JSON.stringify(projects));
+        }
+
+        // 登录
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            const user = CONFIG.users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('reTracker_user', JSON.stringify(user));
+                document.getElementById('loginError').style.display = 'none';
+                showMainApp();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('reTracker_user');
+            location.reload();
+        }
+
+        function showMainApp() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'block';
+            document.getElementById('bottomNav').style.display = 'flex';
+
+            document.getElementById('userDisplay').textContent = `${currentUser.name} (${currentUser.role === 'admin' ? '管理员' : '员工'})`;
+
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminPanel').classList.add('active');
+            }
+
+            loadProjectList();
+        }
+
+        function loadProjectList() {
+            const select = document.getElementById('projectSelect');
+            select.innerHTML = '';
+
+            Object.keys(projects).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+
+            if (Object.keys(projects).length > 0) {
+                currentProject = Object.keys(projects)[0];
+                loadProject();
+            }
+        }
+
+        function loadProject() {
+            currentProject = document.getElementById('projectSelect').value;
+            const project = projects[currentProject];
+            renderPhases(project);
+            updateStats(project);
+        }
+
+        function renderPhases(project) {
+            const container = document.getElementById('phaseList');
+            container.innerHTML = '';
+
+            project.phases.forEach(phase => {
+                const total = phase.tasks.length;
+                const done = phase.tasks.filter(t => t.status === 'completed').length;
+                const progress = phase.tasks.filter(t => t.status === 'inprogress').length;
+
+                const card = document.createElement('div');
+                card.className = 'phase-card';
+                card.innerHTML = `
+                    <div class="phase-header">
+                        <div class="phase-title">
+                            <div class="phase-num">${phase.id}</div>
+                            <div class="phase-name">${phase.name}</div>
+                        </div>
+                        <div class="phase-stats">✓${done} ⟳${progress} /${total}</div>
+                    </div>
+                    <div class="phase-tasks">
+                        ${phase.tasks.map(task => `
+                            <div class="task-item" onclick="openTask(${phase.id}, '${task.id}')">
+                                <div class="task-status ${task.status}"></div>
+                                <div class="task-info">
+                                    <div class="task-name">${task.name}</div>
+                                    <div class="task-dept">${task.dept}</div>
+                                </div>
+                                <div class="task-arrow">›</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function updateStats(project) {
+            let total = 0, done = 0, progress = 0;
+
+            project.phases.forEach(phase => {
+                phase.tasks.forEach(task => {
+                    total++;
+                    if (task.status === 'completed') done++;
+                    if (task.status === 'inprogress') progress++;
+                });
+            });
+
+            const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statDone').textContent = done;
+            document.getElementById('statProgress').textContent = progress;
+            document.getElementById('statPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressText').textContent = '总进度 ' + percent + '%';
+        }
+
+        function openTask(phaseId, taskId) {
+            const project = projects[currentProject];
+            const phase = project.phases.find(p => p.id === phaseId);
+            const task = phase.tasks.find(t => t.id === taskId);
+
+            document.getElementById('modalTitle').textContent = task.name;
+
+            const docsHtml = task.documents && task.documents.length > 0
+                ? `<div class="doc-list">${task.documents.map(d => `<span class="doc-tag">📄 ${d}</span>`).join('')}</div>`
+                : '';
+
+            document.getElementById('modalBody').innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">负责部门</div>
+                    <div class="detail-value">${task.dept}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">预计周期</div>
+                    <div class="detail-value">${task.duration}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">当前状态</div>
+                    <div class="detail-value">
+                        <div class="status-selector">
+                            <button class="status-btn completed ${task.status === 'completed' ? 'active' : ''}" onclick="updateStatus(${phaseId}, '${taskId}', 'completed')">已完成</button>
+                            <button class="status-btn inprogress ${task.status === 'inprogress' ? 'active' : ''}" onclick="updateStatus(${phaseId}, '${taskId}', 'inprogress')">进行中</button>
+                            <button class="status-btn pending ${task.status === 'pending' ? 'active' : ''}" onclick="updateStatus(${phaseId}, '${taskId}', 'pending')">未开始</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-row" style="display:block">
+                    <div class="detail-label" style="margin-bottom:8px">备注说明</div>
+                    <textarea class="note-input" id="taskNote" placeholder="输入备注信息...">${task.note || ''}</textarea>
+                </div>
+                ${docsHtml ? `<div class="detail-row"><div class="detail-label">相关文件</div><div class="detail-value">${docsHtml}</div></div>` : ''}
+                <button class="save-btn" onclick="saveTask(${phaseId}, '${taskId}')">💾 保存</button>
+            `;
+
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function updateStatus(phaseId, taskId, status) {
+            const project = projects[currentProject];
+            const phase = project.phases.find(p => p.id === phaseId);
+            const task = phase.tasks.find(t => t.id === taskId);
+
+            task.status = status;
+            saveData();
+
+            document.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.status-btn.${status}`).classList.add('active');
+
+            renderPhases(project);
+            updateStats(project);
+        }
+
+        function saveTask(phaseId, taskId) {
+            const project = projects[currentProject];
+            const phase = project.phases.find(p => p.id === phaseId);
+            const task = phase.tasks.find(t => t.id === taskId);
+
+            task.note = document.getElementById('taskNote').value;
+            saveData();
+
+            closeModal();
+            renderPhases(project);
+            showToast('保存成功');
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('active');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (tab === 'profile') {
+                showToast('当前用户：' + currentUser.name);
+            } else if (tab === 'stats') {
+                showToast('总进度：' + document.getElementById('statPercent').textContent);
+            }
+        }
+
+        // 管理员功能
+        function addProject() {
+            const name = prompt('请输入新项目名称：');
+            if (name && name.trim()) {
+                projects[name] = JSON.parse(JSON.stringify(DEFAULT_PROJECT));
+                saveData();
+                loadProjectList();
+                showToast('项目创建成功');
+            }
+        }
+
+        function resetData() {
+            if (confirm('确定重置所有数据？')) {
+                projects = {
+                    '项目A-云端府邸': JSON.parse(JSON.stringify(DEFAULT_PROJECT)),
+                    '项目B-阳光海岸': JSON.parse(JSON.stringify(DEFAULT_PROJECT))
+                };
+                saveData();
+                loadProjectList();
+                showToast('数据已重置');
+            }
+        }
+
+        function exportData() {
+            const data = {
+                projects: projects,
+                exportTime: new Date().toLocaleString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '项目数据备份.json';
+            a.click();
+            showToast('数据已导出');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.projects) {
+                            projects = data.projects;
+                            saveData();
+                            loadProjectList();
+                            showToast('数据导入成功');
+                        }
+                    } catch (err) {
+                        showToast('导入失败');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // 点击遮罩关闭
+        document.getElementById('taskModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // 初始化
+        init();
+    </script>
+</body>
+</html>
